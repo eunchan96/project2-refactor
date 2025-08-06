@@ -394,32 +394,6 @@ export function CommentCreateForm() {
                 <h2 className="ml-2 text-lg font-semibold text-gray-900">새 글 작성</h2>
             </div>
 
-            {/* 제목 */}
-            <div className="mb-4">
-                <input
-                    ref={titleRef}
-                    type="text"
-                    placeholder="제목"
-                    className={`w-full text-base font-bold py-3 px-4 rounded-lg border bg-gray-50 focus:outline-none placeholder-gray-400 focus:placeholder-blue-400 focus:bg-white transition-all duration-150 ${
-                        errors.title ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-blue-400'
-                    }`}
-                    value={title}
-                    onChange={(e) => {
-                        setTitle(e.target.value);
-                        clearError("title");
-                    }}
-                    onBlur={handleTitleBlur}
-                    required
-                    style={{ color: "#222" }}
-                />
-                {errors.title && (
-                    <div className="flex items-center gap-2 mt-2 px-1">
-                        <AlertCircle size={16} className="text-red-500 flex-shrink-0" />
-                        <p className="text-sm text-red-600">{errors.title}</p>
-                    </div>
-                )}
-            </div>
-
             {/* PC/모바일 조건부 layout */}
             <div className="mb-4">
                 <div className="flex flex-col md:flex-row gap-2">
@@ -481,33 +455,38 @@ export function CommentCreateForm() {
                         )}
                     </div>
                 </div>
-                {/* 날짜 */}
-                <div className="mt-2">
-                    <input
-                        type="date"
-                        className={`w-full text-sm py-3 px-4 rounded-lg border bg-gray-50 focus:outline-none transition-all duration-150 ${
-                            errors.date ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-blue-400'
-                        }`}
-                        value={date}
-                        onChange={(e) => {
-                            setDate(e.target.value);
-                            clearError("date");
-                        }}
-                        onBlur={handleDateBlur}
-                        required
-                        style={{ color: "#222" }}
-                    />
-                    {errors.date && (
-                        <div className="flex items-center gap-2 mt-1 px-1">
-                            <AlertCircle size={14} className="text-red-500 flex-shrink-0" />
-                            <p className="text-xs text-red-600">{errors.date}</p>
-                        </div>
-                    )}
-                </div>
+            </div>
+
+            <div className="relative mb-4">
+                <hr className="border-gray-200" />
+            </div>
+                
+            {/* 날짜 */}
+            <div className="mt-2">
+                <input
+                    type="date"
+                    className={`w-full text-sm py-3 px-4 rounded-lg border bg-gray-50 focus:outline-none transition-all duration-150 ${
+                        errors.date ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-blue-400'
+                    }`}
+                    value={date}
+                    onChange={(e) => {
+                        setDate(e.target.value);
+                        clearError("date");
+                    }}
+                    onBlur={handleDateBlur}
+                    required
+                    style={{ color: "#222" }}
+                />
+                {errors.date && (
+                    <div className="flex items-center gap-2 mt-1 px-1">
+                        <AlertCircle size={14} className="text-red-500 flex-shrink-0" />
+                        <p className="text-xs text-red-600">{errors.date}</p>
+                    </div>
+                )}
             </div>
 
             {/* 지역 정보 */}
-            <div className="mb-4">
+            <div className="mt-2">
                 <div className="relative" ref={dropdownRef}>
                     {/* 선택된 도시가 있을 때의 표시 */}
                     {selectedCity ? (
@@ -591,8 +570,34 @@ export function CommentCreateForm() {
                 )}
             </div>
 
+            {/* 제목 */}
+            <div className="mt-2">
+                <input
+                    ref={titleRef}
+                    type="text"
+                    placeholder="제목"
+                    className={`w-full text-base font-bold py-3 px-4 rounded-lg border bg-gray-50 focus:outline-none placeholder-gray-400 focus:placeholder-blue-400 focus:bg-white transition-all duration-150 ${
+                        errors.title ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-blue-400'
+                    }`}
+                    value={title}
+                    onChange={(e) => {
+                        setTitle(e.target.value);
+                        clearError("title");
+                    }}
+                    onBlur={handleTitleBlur}
+                    required
+                    style={{ color: "#222" }}
+                />
+                {errors.title && (
+                    <div className="flex items-center gap-2 mt-2 px-1">
+                        <AlertCircle size={16} className="text-red-500 flex-shrink-0" />
+                        <p className="text-sm text-red-600">{errors.title}</p>
+                    </div>
+                )}
+            </div>
+
             {/* 내용 */}
-            <div className="mb-4">
+            <div className="mt-2">
                 <textarea
                     placeholder="내용을 입력하세요"
                     className={`w-full text-base py-3 px-4 rounded-lg border bg-gray-50 focus:outline-none placeholder-gray-400 focus:placeholder-blue-400 focus:bg-white min-h-[120px] resize-none transition-all duration-150 ${
@@ -607,25 +612,27 @@ export function CommentCreateForm() {
                     required
                     style={{ color: "#222" }}
                 />
-                <div className="flex justify-between items-center mt-1">
-                    <div>
-                        {errors.content && (
-                            <div className="flex items-center gap-2 px-1">
-                                <AlertCircle size={14} className="text-red-500 flex-shrink-0" />
-                                <p className="text-xs text-red-600">{errors.content}</p>
+                {(errors.content || content) && (
+                    <div className="flex justify-between items-center">
+                        <div>
+                            {errors.content && (
+                                <div className="flex items-center gap-2 px-1">
+                                    <AlertCircle size={14} className="text-red-500 flex-shrink-0" />
+                                    <p className="text-xs text-red-600">{errors.content}</p>
+                                </div>
+                            )}
+                        </div>
+                        {content && (
+                            <div className="text-xs text-gray-500">
+                                {content.length}/500자
                             </div>
                         )}
                     </div>
-                    {content && (
-                        <div className="text-xs text-gray-500">
-                            {content.length}/500자
-                        </div>
-                    )}
-                </div>
+                )}
             </div>
 
             {/* 태그 */}
-            <div className="mb-4">
+            <div className="mt-2 mb-4">
                 <div className="flex items-center gap-2 mb-2">
                     <input
                         type="text"
