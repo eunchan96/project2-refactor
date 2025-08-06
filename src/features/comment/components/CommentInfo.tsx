@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useComment } from "../hooks/useComment";
@@ -6,6 +8,7 @@ import { CommentHeader } from "./CommentHeader";
 import { CommentCard } from "./CommentCard";
 import PasswordModal from "../modals/PasswordModal";
 import ConfirmModal from "../modals/ConfirmModal";
+import { AlertCircle } from "lucide-react";
 
 interface CommentInfoProps {
   commentState: ReturnType<typeof useComment>;
@@ -43,12 +46,12 @@ export function CommentInfo({ commentState }: CommentInfoProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-[73px]">
+    <div className="min-h-screen bg-white pb-[73px]">
       <CommentHeader
         onDelete={() => setShowPwModal("delete")}
       />
 
-      <div className="px-4 py-6 max-w-4xl mx-auto">
+      <div className="px-3 py-3 max-w-4xl mx-auto">
         <CommentCard comment={comment} />
       </div>
 
@@ -68,7 +71,8 @@ export function CommentInfo({ commentState }: CommentInfoProps) {
       )}
 
       {errorMsg && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-red-500 text-white px-4 py-2 rounded shadow-lg z-[9999] animate-fade-in-out whitespace-nowrap">
+        <div className="flex items-center gap-2 fixed top-4 left-1/2 -translate-x-1/2 bg-red-50 border border-red-200 text-red-600 px-4 py-2 rounded-lg shadow-lg z-[9999] animate-fade-in-out whitespace-nowrap">
+          <AlertCircle size={16} className="text-red-500 flex-shrink-0" />
           {errorMsg}
         </div>
       )}
