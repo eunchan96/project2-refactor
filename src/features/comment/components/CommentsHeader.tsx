@@ -4,11 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { PencilLine } from "lucide-react";
 
-interface HeaderProps {
-  onCreateClick: () => void;
-}
-
-export function Header({ onCreateClick }: HeaderProps) {
+export function Header() {
   return (
     <div className="bg-white shadow-sm sticky top-0 z-40">
         <div className="p-4">

@@ -68,7 +68,7 @@ export function CommentInfo({ commentState }: CommentInfoProps) {
       )}
 
       {errorMsg && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-red-500 text-white px-4 py-2 rounded shadow-lg z-[9999] animate-fade-in-out">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-red-500 text-white px-4 py-2 rounded shadow-lg z-[9999] animate-fade-in-out whitespace-nowrap">
           {errorMsg}
         </div>
       )}

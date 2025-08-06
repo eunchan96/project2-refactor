@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Modal from "../modals/Modal";
 import { Header } from "./CommentsHeader";
 import { SearchFilters } from "./SearchFilters";
 import { ActiveFilters } from "./ActiveFilters";
@@ -73,11 +72,6 @@ export default function CommentsMain() {
     setPage(0); // 필터 변경 시 첫 페이지로 이동
   };
 
-  const handleCreate = (comment: CommentDto) => {
-    setComments([comment, ...(comments || [])]);
-    setShowModal(false);
-  };
-
   const hasActiveFilters = Object.keys(filters).length > 0;
 
   if (comments === null) {
@@ -86,7 +80,7 @@ export default function CommentsMain() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-[73px]">
-      <Header onCreateClick={() => setShowModal(true)} />
+      <Header />
 
       <div className="px-4 py-6 max-w-4xl mx-auto">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 overflow-hidden">
@@ -108,10 +102,6 @@ export default function CommentsMain() {
           onPageChange={setPage}
         />
       </div>
-
-      {showModal && (
-        <Modal onClose={() => setShowModal(false)} onCreate={handleCreate} />
-      )}
     </div>
   );
 }
