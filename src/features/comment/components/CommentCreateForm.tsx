@@ -376,9 +376,8 @@ export function CommentCreateForm() {
     return (
         <form
             onSubmit={handleSubmit}
-            className="max-w-md mx-auto bg-white shadow-lg rounded-2xl p-4 mb-16"
+            className="max-w-md mx-auto bg-white shadow-lg rounded-2xl p-4"
             style={{
-                minHeight: "100vh",
                 boxSizing: "border-box",
             }}
         >
@@ -682,12 +681,12 @@ export function CommentCreateForm() {
             </div>
 
             {/* 이미지 업로드/미리보기 */}
-            <div className="mb-6">
+            <div className="mb-4">
                 <label className="block text-sm text-gray-800 mb-2 font-semibold">이미지</label>
                 <button
                     type="button"
                     onClick={handleImageButtonClick}
-                    className="flex items-center gap-2 px-4 py-2 mb-2 bg-white border border-blue-200 text-blue-900 font-semibold rounded-lg shadow-sm hover:bg-blue-50 hover:text-blue-900 transition"
+                    className="flex items-center gap-2 px-4 py-2 mb-2 bg-white border border-blue-200 text-blue-900 text-sm font-semibold rounded-lg shadow-sm hover:bg-blue-50 hover:text-blue-900 transition"
                 >
                     <ImagePlus size={20} />
                     사진 등록하기
