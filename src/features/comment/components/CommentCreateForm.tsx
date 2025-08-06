@@ -13,6 +13,11 @@ import {
     Lock,
     Mail,
 } from "lucide-react";
+import {
+    getGeoLocations,
+    getWeatherByDate,
+    GeoLocationDto
+  } from "@/lib/backend/apiV1/weatherService";
 
 // 이미지 파일을 백엔드에 업로드하고 URL을 받아오는 함수
 async function uploadImageToServer(file: File): Promise<string> {
@@ -28,24 +33,14 @@ async function uploadImageToServer(file: File): Promise<string> {
     return data.url;
 }
 
-const OPENWEATHER_API_KEY = process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY;
-
-type CityCandidate = {
-    name: string;
-    country: string;
-    state?: string;
-    lat: number;
-    lon: number;
-};
-
 export function CommentCreateForm() {
     const router = useRouter();
     const [title, setTitle] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [location, setLocation] = useState("");
-    const [locationCandidates, setLocationCandidates] = useState<CityCandidate[]>([]);
-    const [selectedCity, setSelectedCity] = useState<CityCandidate | null>(null);
+    const [locationCandidates, setLocationCandidates] = useState<GeoLocationDto[]>([]);
+    const [selectedCity, setSelectedCity] = useState<GeoLocationDto | null>(null);
     const [showDropdown, setShowDropdown] = useState(false);
     const [feelsLikeTemperature, setFeelsLikeTemperature] = useState("");
     const [month, setMonth] = useState("");
@@ -83,20 +78,17 @@ export function CommentCreateForm() {
             setShowDropdown(false);
             return;
         }
-        let abortController = new AbortController();
+        const abortController = new AbortController();
         async function fetchCities() {
-            setIsLoadingCities(true);
             try {
-                const res = await fetch(
-                    `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(location)}&limit=5&appid=${OPENWEATHER_API_KEY}`,
-                    { signal: abortController.signal }
-                );
-                const data = await res.json();
-                setLocationCandidates(data);
-                setShowDropdown(data.length > 0);
-            } catch (err) {
+                setIsLoadingCities(true);
+          
+                // API를 통해 지역 정보 검색
+                const results = await getGeoLocations(location);
+                setLocationCandidates(results);
+            } catch (error) {
+                console.error("검색 실패:", error);
                 setLocationCandidates([]);
-                setShowDropdown(false);
             } finally {
                 setIsLoadingCities(false);
             }
@@ -117,13 +109,10 @@ export function CommentCreateForm() {
             setIsLoadingWeather(true);
             setWeatherError("");
             try {
-                const weatherRes = await fetch(
-                    `https://api.openweathermap.org/data/2.5/weather?lat=${selectedCity.lat}&lon=${selectedCity.lon}&appid=${OPENWEATHER_API_KEY}&units=metric`
-                );
-                const weatherData = await weatherRes.json();
-                if (weatherData?.main?.feels_like == null)
+                const weatherData = await getWeatherByDate(date, selectedCity.lat, selectedCity.lon);
+                if (weatherData.feelsLikeTemperature === null)
                     throw new Error("날씨 정보를 가져올 수 없습니다.");
-                setFeelsLikeTemperature(String(weatherData.main.feels_like));
+                setFeelsLikeTemperature(String(weatherData.feelsLikeTemperature));
             } catch (err: any) {
                 setFeelsLikeTemperature("");
                 setWeatherError(err.message || "날씨 정보를 가져올 수 없습니다.");
@@ -133,15 +122,6 @@ export function CommentCreateForm() {
         }
         fetchWeather();
     }, [selectedCity, date]);
-
-    useEffect(() => {
-        // 도시 자동완성 후보가 하나일 때 자동 선택
-        if (!selectedCity && locationCandidates.length === 1) {
-            setSelectedCity(locationCandidates[0]);
-            setLocation(`${locationCandidates[0].name}${locationCandidates[0].state ? `, ${locationCandidates[0].state}` : ""}, ${locationCandidates[0].country}`);
-            setShowDropdown(false);
-        }
-    }, [locationCandidates, selectedCity]);
 
     // 이미지 파일 선택 → 서버에 업로드 → imageUrl에 URL 저장
     const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -332,11 +312,12 @@ export function CommentCreateForm() {
                                         className="px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm text-gray-900 transition"
                                         onClick={() => {
                                             setSelectedCity(city);
-                                            setLocation(city.name + (city.state ? `, ${city.state}` : "") + `, ${city.country}`);
                                             setShowDropdown(false);
                                         }}
                                     >
-                                        {city.name} {city.state ? `, ${city.state}` : ""} ({city.country})
+                                        {city.localName
+                                        ? `${city.localName} (${city.name}, ${city.country})`
+                                        : `${city.name}, ${city.country}`}
                                     </div>
                                 ))
                             )}
